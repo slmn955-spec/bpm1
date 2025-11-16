@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Heart Rate Digital Worksheet</title>
+  <style>
+    :root {
+      --bg: #16020b;
+      --card: #2b0714;
+      --accent: #ff4b6e;
+      --accent-soft: #ffb3c4;
+      --text: #ffeef3;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #3d0719 0%, #16020b 40%, #050006 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .top-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-title span.heart-title {
+      color: var(--accent);
+      font-size: 1.6rem;
+    }
+
+    .fullscreen-buttons {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border-radius: 999px;
+      padding: 6px 12px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+      white-space: nowrap;
+    }
+
+    button.fullscreen-btn {
+      background: rgba(0, 0, 0, 0.4);
+      color: var(--text);
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.7);
+    }
+
+    button.fullscreen-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+    }
+
+    button.fullscreen-btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .lead {
+      text-align: center;
+      max-width: 680px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: #ffd6e0;
+    }
+
+    /* Floating 3D-style heart container */
+    .heart-scene {
+      width: 260px;
+      height: 220px;
+      margin: 8px 0 18px;
+      perspective: 900px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .heart-orbit {
+      width: 220px;
+      height: 200px;
+      transform-style: preserve-3d;
+      animation: orbit 18s linear infinite;
+    }
+
+    @keyframes orbit {
+      0%   { transform: rotateY(0deg) rotateX(12deg); }
+      50%  { transform: rotateY(180deg) rotateX(-8deg); }
+      100% { transform: rotateY(360deg) rotateX(12deg); }
+    }
+
+    .heart-3d-wrapper {
+      width: 140px;
+      height: 140px;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform-style: preserve-3d;
+      transform: translate(-50%, -50%) translateZ(40px);
+    }
+
+    .heart-3d {
+      --beat-scale: 1;
+      width: 100px;
+      height: 90px;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(var(--beat-scale));
+      transform-origin: center;
+      background:
+        radial-gradient(circle at 30% 30%, #ffedf1 0, #ffb0c5 20%, transparent 40%),
+        radial-gradient(circle at 70% 30%, #ffe5eb 0, #ff9db5 22%, transparent 42%);
+      filter: drop-shadow(0 0 18px rgba(255, 75, 110, 0.7));
+      animation: beat 1s infinite ease-in-out;
+    }
+
+    /* CSS heart shape using pseudo-elements */
+    .heart-3d::before,
+    .heart-3d::after {
+      content: "";
+      position: absolute;
+      width: 50px;
+      height: 80px;
+      background: linear-gradient(145deg, #ff4b6e, #b0002a);
+      border-radius: 50px 50px 0 0;
+      top: 0;
+    }
+
+    .heart-3d::before {
+      left: 0;
+      transform-origin: bottom right;
+      transform: rotate(-45deg);
+    }
+
+    .heart-3d::after {
+      right: 0;
+      transform-origin: bottom left;
+      transform: rotate(45deg);
+    }
+
+    @keyframes beat {
+      0%   { transform: translate(-50%, -50%) scale(1); }
+      15%  { transform: translate(-50%, -50%) scale(1.25); }
+      30%  { transform: translate(-50%, -50%) scale(1); }
+      45%  { transform: translate(-50%, -50%) scale(1.18); }
+      60%  { transform: translate(-50%, -50%) scale(1); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      justify-content: center;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #3c0b1b 0%, var(--card) 40%, #17040b 100%);
+      border-radius: 18px;
+      padding: 18px 20px 20px;
+      box-shadow:
+        0 0 25px rgba(0, 0, 0, 0.7),
+        0 0 40px rgba(255, 75, 110, 0.25);
+      flex: 1 1 280px;
+      max-width: 420px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .card-header {
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 2px;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: #ffcedc;
+    }
+
+    label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    input[type="number"] {
+      width: 120px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(255, 75, 110, 0.35);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .row span.hint {
+      font-size: 0.8rem;
+      color: #ffcedc;
+    }
+
+    .result {
+      margin-top: 4px;
+      font-size: 0.95rem;
+    }
+
+    .result strong {
+      color: var(--accent-soft);
+      font-size: 1.05rem;
+    }
+
+    .buttons {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button.play-btn {
+      background: linear-gradient(135deg, #ff4b6e, #ff8ba3);
+      color: #301019;
+      box-shadow: 0 0 12px rgba(255, 75, 110, 0.6);
+    }
+
+    button.stop-btn {
+      background: rgba(0, 0, 0, 0.35);
+      color: #ffeef3;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.7);
+    }
+
+    button.play-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 14px rgba(255, 75, 110, 0.8);
+    }
+
+    button.stop-btn:hover {
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .note {
+      margin-top: 14px;
+      max-width: 700px;
+      font-size: 0.8rem;
+      color: #ffc8d7;
+      text-align: center;
+    }
+
+    .note code {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="top-bar">
+      <div class="top-title">
+        <span class="heart-title">♥</span>
+        Heart Rate Digital Worksheet
+      </div>
+      <div class="fullscreen-buttons">
+        <button type="button" class="fullscreen-btn" id="enterFullscreenBtn">⤢ Fullscreen</button>
+        <button type="button" class="fullscreen-btn" id="exitFullscreenBtn">⤡ Exit fullscreen</button>
+      </div>
+    </div>
+
+    <p class="lead">
+      Count heart beats for <strong>15 seconds</strong>. Enter the number below for
+      <strong>resting</strong> and <strong>active</strong> heart rate.
+      The worksheet will calculate beats per minute (bpm), and the floating heart will
+      <strong>beat</strong> &amp; <strong>sound</strong> at that rate.
+    </p>
+
+    <!-- Floating heart "3D-style" model -->
+    <div class="heart-scene">
+      <div class="heart-orbit">
+        <div class="heart-3d-wrapper">
+          <div class="heart-3d" id="bigHeart"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards">
+      <!-- Resting Heart Rate Card -->
+      <div class="card" id="restingCard">
+        <div class="card-header">
+          <div class="card-title">Resting Heart Rate</div>
+          <div class="card-subtitle">Sitting or relaxed</div>
+        </div>
+
+        <div class="row">
+          <label for="restingBeats">Beats in 15 seconds:</label>
+          <input type="number" id="restingBeats" min="0" step="1" placeholder="e.g. 18" />
+          <span class="hint">×4 → bpm</span>
+        </div>
+
+        <div class="result">
+          Resting bpm: <strong id="restingBpmText">—</strong>
+        </div>
+
+        <div class="buttons">
+          <button type="button" class="play-btn" id="restingPlayBtn">
+            ▶ Play heartbeat
+          </button>
+          <button type="button" class="stop-btn" id="restingStopBtn">
+            ⏹ Stop
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Heart Rate Card -->
+      <div class="card" id="activeCard">
+        <div class="card-header">
+          <div class="card-title">Active Heart Rate</div>
+          <div class="card-subtitle">After exercise / activity</div>
+        </div>
+
+        <div class="row">
+          <label for="activeBeats">Beats in 15 seconds:</label>
+          <input type="number" id="activeBeats" min="0" step="1" placeholder="e.g. 26" />
+          <span class="hint">×4 → bpm</span>
+        </div>
+
+        <div class="result">
+          Active bpm: <strong id="activeBpmText">—</strong>
+        </div>
+
+        <div class="buttons">
+          <button type="button" class="play-btn" id="activePlayBtn">
+            ▶ Play heartbeat
+          </button>
+          <button type="button" class="stop-btn" id="activeStopBtn">
+            ⏹ Stop
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <p class="note">
+      Formula: <code>bpm = beats in 15 seconds × 4</code>.<br>
+      The heartbeat sound is simulated using the browser's Web Audio API with a simple spatial (3D) panner.
+    </p>
+  </div>
+
+  <script>
+    // ---------- FULLSCREEN HANDLING ----------
+    const app = document.getElementById('app');
+    const enterFullBtn = document.getElementById('enterFullscreenBtn');
+    const exitFullBtn = document.getElementById('exitFullscreenBtn');
+
+    function enterFullscreen() {
+      const elem = app; // only the app area, not entire document
+      if (elem.requestFullscreen) elem.requestFullscreen();
+      else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+      else if (elem.msRequestFullscreen) elem.msRequestFullscreen();
+    }
+
+    function exitFullscreen() {
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      else if (document.msExitFullscreen) document.msExitFullscreen();
+    }
+
+    enterFullBtn.addEventListener('click', enterFullscreen);
+    exitFullBtn.addEventListener('click', exitFullscreen);
+
+    // ---------- HEART RATE CALCULATION ----------
+    const restingBeatsInput = document.getElementById('restingBeats');
+    const activeBeatsInput = document.getElementById('activeBeats');
+    const restingBpmText = document.getElementById('restingBpmText');
+    const activeBpmText = document.getElementById('activeBpmText');
+    const bigHeart = document.getElementById('bigHeart');
+
+    let currentHeartBpm = 60; // default
+
+    function updateBigHeartAnimation(bpm) {
+      if (!bpm || bpm <= 0) return;
+      const periodSeconds = 60 / bpm;
+      // adjust CSS animation duration
+      bigHeart.style.animationDuration = periodSeconds.toFixed(2) + 's';
+      currentHeartBpm = bpm;
+    }
+
+    function calculateBpm(beatsInput, bpmDisplay) {
+      const beats15 = parseFloat(beatsInput.value);
+      if (isNaN(beats15) || beats15 <= 0) {
+        bpmDisplay.textContent = '—';
+        return null;
+      }
+      const bpm = beats15 * 4;
+      bpmDisplay.textContent = bpm.toFixed(0) + ' bpm';
+      return bpm;
+    }
+
+    restingBeatsInput.addEventListener('input', () => {
+      const wasPlaying = heartbeatPlayers.resting.playing;
+      const bpm = calculateBpm(restingBeatsInput, restingBpmText);
+      if (bpm) updateBigHeartAnimation(bpm);
+
+      if (wasPlaying && bpm) {
+        stopHeartbeat('resting');
+        startHeartbeat('resting', bpm);
+      }
+    });
+
+    activeBeatsInput.addEventListener('input', () => {
+      const wasPlaying = heartbeatPlayers.active.playing;
+      const bpm = calculateBpm(activeBeatsInput, activeBpmText);
+      if (bpm) updateBigHeartAnimation(bpm);
+
+      if (wasPlaying && bpm) {
+        stopHeartbeat('active');
+        startHeartbeat('active', bpm);
+      }
+    });
+
+    // ---------- HEARTBEAT SOUND (WEB AUDIO, SPATIAL) ----------
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = AudioContextClass ? new AudioContextClass() : null;
+
+    // One shared panner for the heartbeat, positioned slightly in front of listener
+    let pannerNode = null;
+    if (audioCtx) {
+      if (audioCtx.createPanner) {
+        pannerNode = audioCtx.createPanner();
+        pannerNode.panningModel = 'HRTF';
+        pannerNode.distanceModel = 'inverse';
+        pannerNode.positionX.value = 0;
+        pannerNode.positionY.value = 0;
+        pannerNode.positionZ.value = -0.5; // just in front
+        pannerNode.refDistance = 0.1;
+        pannerNode.maxDistance = 10;
+        pannerNode.rolloffFactor = 1;
+        pannerNode.coneInnerAngle = 360;
+        pannerNode.coneOuterAngle = 0;
+        pannerNode.coneOuterGain = 0;
+        pannerNode.connect(audioCtx.destination);
+
+        // Listener at origin
+        const listener = audioCtx.listener;
+        if (listener.positionX) {
+          listener.positionX.value = 0;
+          listener.positionY.value = 0;
+          listener.positionZ.value = 0;
+          listener.forwardX.value = 0;
+          listener.forwardY.value = 0;
+          listener.forwardZ.value = -1;
+          listener.upX.value = 0;
+          listener.upY.value = 1;
+          listener.upZ.value = 0;
+        }
+      }
+    }
+
+    const heartbeatPlayers = {
+      resting: { intervalId: null, playing: false },
+      active: { intervalId: null, playing: false }
+    };
+
+    function createThump(startTime, frequency) {
+      if (!audioCtx) return;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(frequency, startTime);
+
+      gain.gain.setValueAtTime(0.0, startTime);
+      gain.gain.linearRampToValueAtTime(0.85, startTime + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.25);
+
+      if (pannerNode) {
+        osc.connect(gain).connect(pannerNode);
+      } else {
+        gain.connect(audioCtx.destination);
+        osc.connect(gain);
+      }
+
+      osc.start(startTime);
+      osc.stop(startTime + 0.3);
+    }
+
+    function singleHeartbeatPattern() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      // "Lub"
+      createThump(now, 55);
+      // "Dub"
+      createThump(now + 0.13, 75);
+    }
+
+    function startHeartbeat(type, bpm) {
+      if (!audioCtx) {
+        alert('Your browser does not support the Web Audio API for sound.');
+        return;
+      }
+      if (!bpm || bpm <= 0) return;
+
+      // Clamp bpm to a reasonable range
+      if (bpm < 30 || bpm > 220) {
+        alert('BPM out of range (30–220). Please enter a realistic value.');
+        return;
+      }
+
+      audioCtx.resume(); // needed in some browsers after user gesture
+
+      const player = heartbeatPlayers[type];
+      stopHeartbeat(type); // in case already running
+
+      const intervalMs = 60000 / bpm; // ms per full heartbeat cycle
+      singleHeartbeatPattern();
+      player.intervalId = setInterval(singleHeartbeatPattern, intervalMs);
+      player.playing = true;
+
+      // sync big heart animation
+      updateBigHeartAnimation(bpm);
+    }
+
+    function stopHeartbeat(type) {
+      const player = heartbeatPlayers[type];
+      if (player.intervalId !== null) {
+        clearInterval(player.intervalId);
+        player.intervalId = null;
+      }
+      player.playing = false;
+    }
+
+    // ---------- BUTTONS ----------
+    const restingPlayBtn = document.getElementById('restingPlayBtn');
+    const restingStopBtn = document.getElementById('restingStopBtn');
+    const activePlayBtn = document.getElementById('activePlayBtn');
+    const activeStopBtn = document.getElementById('activeStopBtn');
+
+    restingPlayBtn.addEventListener('click', () => {
+      const bpm = calculateBpm(restingBeatsInput, restingBpmText);
+      if (bpm) {
+        startHeartbeat('resting', bpm);
+      }
+    });
+
+    restingStopBtn.addEventListener('click', () => {
+      stopHeartbeat('resting');
+    });
+
+    activePlayBtn.addEventListener('click', () => {
+      const bpm = calculateBpm(activeBeatsInput, activeBpmText);
+      if (bpm) {
+        startHeartbeat('active', bpm);
+      }
+    });
+
+    activeStopBtn.addEventListener('click', () => {
+      stopHeartbeat('active');
+    });
+
+    // Set a nice default animation speed for the big heart
+    updateBigHeartAnimation(currentHeartBpm);
+  </script>
+</body>
+</html>
