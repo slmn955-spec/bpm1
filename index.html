@@ -41,6 +41,7 @@
       align-items: center;
     }
 
+    /* Top bar */
     .top-bar {
       width: 100%;
       display: flex;
@@ -110,9 +111,9 @@
 
     /* Floating 3D-style heart container */
     .heart-scene {
-      width: 260px;
-      height: 220px;
-      margin: 8px 0 18px;
+      width: 280px;
+      height: 240px;
+      margin: 10px 0 20px;
       perspective: 900px;
       display: flex;
       align-items: center;
@@ -120,8 +121,8 @@
     }
 
     .heart-orbit {
-      width: 220px;
-      height: 200px;
+      width: 260px;
+      height: 220px;
       transform-style: preserve-3d;
       animation: orbit 18s linear infinite;
     }
@@ -133,53 +134,36 @@
     }
 
     .heart-3d-wrapper {
-      width: 140px;
-      height: 140px;
+      width: 180px;
+      height: 180px;
       position: absolute;
       left: 50%;
       top: 50%;
       transform-style: preserve-3d;
-      transform: translate(-50%, -50%) translateZ(40px);
+      transform: translate(-50%, -50%) translateZ(50px);
     }
 
     .heart-3d {
       --beat-scale: 1;
-      width: 100px;
-      height: 90px;
+      width: 160px;
+      height: 140px;
       position: absolute;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%) scale(var(--beat-scale));
       transform-origin: center;
-      background:
-        radial-gradient(circle at 30% 30%, #ffedf1 0, #ffb0c5 20%, transparent 40%),
-        radial-gradient(circle at 70% 30%, #ffe5eb 0, #ff9db5 22%, transparent 42%);
-      filter: drop-shadow(0 0 18px rgba(255, 75, 110, 0.7));
+      filter: drop-shadow(0 0 20px rgba(255, 75, 110, 0.9));
       animation: beat 1s infinite ease-in-out;
     }
 
-    /* CSS heart shape using pseudo-elements */
-    .heart-3d::before,
-    .heart-3d::after {
+    /* Clean, full heart using clip-path (no cutting) */
+    .heart-3d::before {
       content: "";
       position: absolute;
-      width: 50px;
-      height: 80px;
-      background: linear-gradient(145deg, #ff4b6e, #b0002a);
-      border-radius: 50px 50px 0 0;
-      top: 0;
-    }
-
-    .heart-3d::before {
-      left: 0;
-      transform-origin: bottom right;
-      transform: rotate(-45deg);
-    }
-
-    .heart-3d::after {
-      right: 0;
-      transform-origin: bottom left;
-      transform: rotate(45deg);
+      width: 160px;
+      height: 140px;
+      background: radial-gradient(circle at 30% 30%, #ffdce5, #ff8aa7 40%, #ff4b6e 70%, #b0002a 100%);
+      clip-path: path("M 80 140 C -40 60, 30 -20, 80 30 C 130 -20, 200 60, 80 140 Z");
     }
 
     @keyframes beat {
@@ -191,6 +175,7 @@
       100% { transform: translate(-50%, -50%) scale(1); }
     }
 
+    /* Cards / inputs */
     .cards {
       display: flex;
       flex-wrap: wrap;
@@ -420,7 +405,7 @@
     const exitFullBtn = document.getElementById('exitFullscreenBtn');
 
     function enterFullscreen() {
-      const elem = app; // only the app area, not entire document
+      const elem = app;
       if (elem.requestFullscreen) elem.requestFullscreen();
       else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
       else if (elem.msRequestFullscreen) elem.msRequestFullscreen();
@@ -447,7 +432,6 @@
     function updateBigHeartAnimation(bpm) {
       if (!bpm || bpm <= 0) return;
       const periodSeconds = 60 / bpm;
-      // adjust CSS animation duration
       bigHeart.style.animationDuration = periodSeconds.toFixed(2) + 's';
       currentHeartBpm = bpm;
     }
@@ -489,37 +473,33 @@
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     const audioCtx = AudioContextClass ? new AudioContextClass() : null;
 
-    // One shared panner for the heartbeat, positioned slightly in front of listener
     let pannerNode = null;
-    if (audioCtx) {
-      if (audioCtx.createPanner) {
-        pannerNode = audioCtx.createPanner();
-        pannerNode.panningModel = 'HRTF';
-        pannerNode.distanceModel = 'inverse';
-        pannerNode.positionX.value = 0;
-        pannerNode.positionY.value = 0;
-        pannerNode.positionZ.value = -0.5; // just in front
-        pannerNode.refDistance = 0.1;
-        pannerNode.maxDistance = 10;
-        pannerNode.rolloffFactor = 1;
-        pannerNode.coneInnerAngle = 360;
-        pannerNode.coneOuterAngle = 0;
-        pannerNode.coneOuterGain = 0;
-        pannerNode.connect(audioCtx.destination);
+    if (audioCtx && audioCtx.createPanner) {
+      pannerNode = audioCtx.createPanner();
+      pannerNode.panningModel = 'HRTF';
+      pannerNode.distanceModel = 'inverse';
+      pannerNode.positionX.value = 0;
+      pannerNode.positionY.value = 0;
+      pannerNode.positionZ.value = -0.5; // just in front
+      pannerNode.refDistance = 0.1;
+      pannerNode.maxDistance = 10;
+      pannerNode.rolloffFactor = 1;
+      pannerNode.coneInnerAngle = 360;
+      pannerNode.coneOuterAngle = 0;
+      pannerNode.coneOuterGain = 0;
+      pannerNode.connect(audioCtx.destination);
 
-        // Listener at origin
-        const listener = audioCtx.listener;
-        if (listener.positionX) {
-          listener.positionX.value = 0;
-          listener.positionY.value = 0;
-          listener.positionZ.value = 0;
-          listener.forwardX.value = 0;
-          listener.forwardY.value = 0;
-          listener.forwardZ.value = -1;
-          listener.upX.value = 0;
-          listener.upY.value = 1;
-          listener.upZ.value = 0;
-        }
+      const listener = audioCtx.listener;
+      if (listener.positionX) {
+        listener.positionX.value = 0;
+        listener.positionY.value = 0;
+        listener.positionZ.value = 0;
+        listener.forwardX.value = 0;
+        listener.forwardY.value = 0;
+        listener.forwardZ.value = -1;
+        listener.upX.value = 0;
+        listener.upY.value = 1;
+        listener.upZ.value = 0;
       }
     }
 
@@ -568,23 +548,21 @@
       }
       if (!bpm || bpm <= 0) return;
 
-      // Clamp bpm to a reasonable range
       if (bpm < 30 || bpm > 220) {
         alert('BPM out of range (30–220). Please enter a realistic value.');
         return;
       }
 
-      audioCtx.resume(); // needed in some browsers after user gesture
+      audioCtx.resume(); // required in many browsers after user gesture
 
       const player = heartbeatPlayers[type];
-      stopHeartbeat(type); // in case already running
+      stopHeartbeat(type);
 
-      const intervalMs = 60000 / bpm; // ms per full heartbeat cycle
+      const intervalMs = 60000 / bpm;
       singleHeartbeatPattern();
       player.intervalId = setInterval(singleHeartbeatPattern, intervalMs);
       player.playing = true;
 
-      // sync big heart animation
       updateBigHeartAnimation(bpm);
     }
 
@@ -625,7 +603,7 @@
       stopHeartbeat('active');
     });
 
-    // Set a nice default animation speed for the big heart
+    // Default animation speed
     updateBigHeartAnimation(currentHeartBpm);
   </script>
 </body>
